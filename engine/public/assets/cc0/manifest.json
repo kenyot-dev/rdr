@@ -1,0 +1,17 @@
+{
+  "license": "CC0 1.0 (domain publik) — wajib dicatat di LICENSES.md",
+  "note": "Nama di kiri = nama file .glb. 'fallback' = prop prosedural di style/assets.tsx yang dipakai bila file tidak ada. 'saran' = tempat mencari paket CC0 (pencarian manual).",
+  "assets": {
+    "crate":  { "h": 1.4, "fallback": true, "saran": "Kenney 'Furniture Kit' / 'Survival Kit' (crate), Quaternius 'Ultimate Fantasy RPG' (crate)" },
+    "barrel": { "h": 1.8, "fallback": true, "saran": "Kenney 'Survival Kit' (barrel)" },
+    "sack":   { "h": 1.2, "fallback": true, "saran": "Quaternius 'Medieval Village' (sack)" },
+    "plant":  { "h": 2.6, "fallback": true, "saran": "Kenney 'Furniture Kit' (pottedPlant), Quaternius 'Ultimate Nature'" },
+    "bush":   { "h": 1.6, "fallback": true, "saran": "Quaternius 'Ultimate Nature' (bush)" },
+    "tree":   { "h": 6.0, "fallback": true, "saran": "Quaternius 'Ultimate Nature' (tree), Kenney 'Nature Kit'" },
+    "lamp":   { "h": 4.2, "fallback": true, "saran": "Kenney 'Furniture Kit' (lamp), 'City Kit'" },
+    "bench":  { "h": 1.2, "fallback": true, "saran": "Kenney 'Furniture Kit' (bench)" },
+    "table":  { "h": 1.6, "fallback": true, "saran": "Kenney 'Furniture Kit' (table)" },
+    "shelf":  { "h": 3.4, "fallback": true, "saran": "Kenney 'Furniture Kit' (bookcase)" },
+    "cart":   { "h": 1.6, "fallback": true, "saran": "Quaternius 'Medieval Village' (cart)" }
+  }
+}
