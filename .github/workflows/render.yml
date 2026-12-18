@@ -1,0 +1,90 @@
+name: Render video (cek 3D + 4 job paralel + audio)
+on:
+  workflow_dispatch:
+    inputs:
+      video: { description: "Folder di 02-videos (nama folder part)", required: true }
+      comp:  { description: "Composition ID (CompId part)", required: true }
+      cek_frames: { description: "Frame untuk still pengecekan (pisah koma)", required: false, default: "45,366,600" }
+      cek_saja: { description: "true = hanya cek + still, tidak render penuh", required: false, default: "false" }
+concurrency: { group: "render-${{ inputs.video }}", cancel-in-progress: true }
+env:
+  GL: swangle   # tanpa GPU. WAJIB: tanpa ini WebGL tidak jalan dan dunia 3D tidak tampil.
+jobs:
+  # 0) cek repo lengkap + 3 still. Lihat artifact "cek-still" SEBELUM menunggu render penuh: kalau latar rata/2D, hentikan di sini.
+  cek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: engine/package-lock.json }
+      - name: Dependensi sistem untuk Chromium
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2 ffmpeg
+          sudo apt-get install -y libasound2t64 || sudo apt-get install -y libasound2
+      - run: cd engine && npm ci --no-audit --no-fund
+      - run: bash tools/ci/doctor.sh "${{ inputs.video }}" "${{ inputs.comp }}"
+      - run: bash tools/ci/stage_inputs.sh "${{ inputs.video }}"
+      - name: Still pengecekan (3D)
+        run: |
+          mkdir -p out/cek
+          cd engine
+          for fr in $(echo "${{ inputs.cek_frames }}" | tr ',' ' '); do
+            npx remotion still "${{ inputs.comp }}" --frame=$fr --gl=$GL --scale=0.5 --log=error --output="../out/cek/f$fr.png"
+          done
+      - uses: actions/upload-artifact@v4
+        with: { name: cek-still, path: out/cek, retention-days: 7 }
+
+  # 1) audio VO saja: loudnorm (cepat)
+  prepare:
+    needs: cek
+    if: ${{ inputs.cek_saja != 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: bash tools/ci/prepare_audio.sh "${{ inputs.video }}" out/audio
+      - uses: actions/upload-artifact@v4
+        with: { name: audio, path: out/audio, retention-days: 7 }
+
+  # 2) 4 job paralel, masing-masing merender 1/4 frame
+  render:
+    needs: cek
+    if: ${{ inputs.cek_saja != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: engine/package-lock.json }
+      - name: Dependensi sistem untuk Chromium
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2
+          sudo apt-get install -y libasound2t64 || sudo apt-get install -y libasound2
+      - run: cd engine && npm ci --no-audit --no-fund
+      - run: bash tools/ci/stage_inputs.sh "${{ inputs.video }}"
+      - name: Render potongan ${{ matrix.chunk }} dari 4
+        run: cd engine && node scripts/render_chunk.mjs "${{ inputs.comp }}" ${{ matrix.chunk }} 4 "../out/chunks/chunk-${{ matrix.chunk }}.mp4"
+      - uses: actions/upload-artifact@v4
+        with: { name: "chunk-${{ matrix.chunk }}", path: "out/chunks/chunk-${{ matrix.chunk }}.*", retention-days: 7 }
+
+  # 3) sambung 4 potongan + tempel audio
+  assemble:
+    needs: [prepare, render]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg python3
+      - uses: actions/download-artifact@v4
+        with: { pattern: "chunk-*", path: chunks, merge-multiple: true }
+      - uses: actions/download-artifact@v4
+        with: { name: audio, path: audio }
+      - run: bash tools/ci/assemble.sh "${{ inputs.video }}" chunks audio/mix.wav out
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ inputs.video }}-final", path: out/*, retention-days: 14 }
