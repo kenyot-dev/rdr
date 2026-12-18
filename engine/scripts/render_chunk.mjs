@@ -13,7 +13,7 @@ if (process.argv[1] && process.argv[1].endsWith("render_chunk.mjs")) {
   try { const d = fs.readdirSync(pwDir).find((x) => x.startsWith("chromium_headless_shell")); if (d) { const b = path.join(pwDir, d), s = fs.readdirSync(b).find((x) => x.startsWith("chrome-headless-shell")); if (s) browserExecutable = path.join(b, s, "chrome-headless-shell"); } } catch {}
   if (!browserExecutable) await ensureBrowser();
   const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), webpackOverride: (c) => c });
-  const composition = await selectComposition({ serveUrl, id, browserExecutable, chromiumOptions: { gl } });
+  const composition = await selectComposition({ serveUrl, id, browserExecutable, timeoutInMilliseconds: 120000, chromiumOptions: { gl } });
   const total = composition.durationInFrames;
   const [a, b] = process.env.FRAME_RANGE ? process.env.FRAME_RANGE.split("-").map(Number) : plan(total, cnt, idx);
   console.log(`chunk ${idx + 1}/${cnt}: frame ${a}-${b} (${b - a + 1}) dari total ${total}`);
@@ -22,6 +22,7 @@ if (process.argv[1] && process.argv[1].endsWith("render_chunk.mjs")) {
   await renderMedia({
     serveUrl, composition, codec: "h264", crf: Number(process.env.CRF || 18), outputLocation: out, frameRange: [a, b],
     imageFormat: "jpeg", jpegQuality: 92, chromiumOptions: { gl }, browserExecutable, logLevel: "error",
+    timeoutInMilliseconds: 120000,
     concurrency: process.env.CONCURRENCY ? Number(process.env.CONCURRENCY) : null,
     onProgress: ({ progress }) => { const p = Math.floor(progress * 10); if (p !== last) { last = p; console.log(`  ${p * 10}%`); } },
   });
