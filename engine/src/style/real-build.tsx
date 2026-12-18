@@ -98,7 +98,7 @@ const Pilar: React.FC<{ p: V3; h: number; r?: number; c?: string }> = ({ p, h, r
 
 /** RUMAH KOMPLEK. w x d (satuan dunia; 1 = 0,5 m). floors 1|2. porch: teras berpilar di kiri. hip: atap perisai. car: carport di kanan. */
 export const Rumah: React.FC<{ p: V3; rotY?: number; w?: number; d?: number; floors?: 1 | 2; seed?: number; wall?: string; roof?: number; porch?: boolean; carport?: boolean; flip?: boolean; ac?: boolean; tandon?: boolean }> = ({ p, rotY = 0, w = 18, d = 18, floors = 1, seed = 1, wall, roof, porch = true, carport = false, flip = false, ac = true, tandon = true }) => {
-  const wd = useWorld(), R = useMemo(() => rng(seed * 97 + 5), [seed]), wc = wall ?? WALLS[Math.floor(R() * WALLS.length)], rc = ROOFS[roof ?? Math.floor(R() * ROOFS.length)];
+  const wd = useWorld(), R = rng(seed * 97 + 5), wc = wall ?? WALLS[Math.floor(R() * WALLS.length)], rc = ROOFS[roof ?? Math.floor(R() * ROOFS.length)];
   const fh = 5.7, H = fh * floors, ps = flip ? -1 : 1, pw = w * 0.5, pd = 4.2, ox = -ps * (w / 2 - pw / 2); // teras di sisi kiri (atau kanan bila flip)
   const doorX = ox + ps * pw * 0.12, winX = -ox * 0.0 + ps * w * 0.27;
   const holes: Hole[] = [{ x: doorX, y: 0.25, w: 2.8, h: 4.5 }, { x: winX, y: 1.5, w: 4.6, h: 3.4 }];
@@ -146,7 +146,7 @@ export const Rumah: React.FC<{ p: V3; rotY?: number; w?: number; d?: number; flo
 
 /** RUKO (rumah toko) 2 lantai: rolling door, papan nama, kanopi, AC, jendela atas. buka = pintu gulung terbuka (interior gelap berisi rak). */
 export const Ruko: React.FC<{ p: V3; rotY?: number; w?: number; d?: number; seed?: number; text?: string; buka?: boolean; wall?: string; sign?: string; signFg?: string }> = ({ p, rotY = 0, w = 14, d = 14, seed = 1, text = "TOKO", buka = false, wall, sign = "#c93a2e", signFg = "#fff" }) => {
-  const wd = useWorld(), R = useMemo(() => rng(seed * 71 + 2), [seed]), wc = wall ?? WALLS[Math.floor(R() * WALLS.length)], fh = 6.4, H = fh * 2 + 1.4;
+  const wd = useWorld(), R = rng(seed * 71 + 2), wc = wall ?? WALLS[Math.floor(R() * WALLS.length)], fh = 6.4, H = fh * 2 + 1.4;
   const holes: Hole[] = [{ x: 0, y: 0.2, w: w - 2.6, h: 5.4 }, { x: -w * 0.24, y: fh + 2.2, w: 3.8, h: 3.2 }, { x: w * 0.24, y: fh + 2.2, w: 3.8, h: 3.2 }];
   const wm = useMemo(() => wallMat(wc, seed, 1), [wc, seed]);
   const sut = useMemo(() => { const c = document.createElement("canvas"); c.width = 128; c.height = 256; const g = c.getContext("2d")!; g.fillStyle = "#9aa0a8"; g.fillRect(0, 0, 128, 256); for (let y = 0; y < 256; y += 8) { g.fillStyle = "rgba(0,0,0,0.28)"; g.fillRect(0, y, 128, 2); g.fillStyle = "rgba(255,255,255,0.18)"; g.fillRect(0, y + 2, 128, 1.5); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }, []);
@@ -169,7 +169,7 @@ export const Ruko: React.FC<{ p: V3; rotY?: number; w?: number; d?: number; seed
 /** WARUNG tenda terpal (ala warung kaki lima / pasar): tiang kayu, atap terpal belang miring, meja jualan, bangku, jajanan menggantung. */
 export const Warung: React.FC<{ p: V3; rotY?: number; w?: number; d?: number; seed?: number; terpal?: [string, string]; goods?: boolean }> = ({ p, rotY = 0, w = 12, d = 8, seed = 1, terpal = ["#2c64b5", "#f2f0ea"], goods = true }) => {
   const wd = useWorld(), tt = useMemo(() => { const c = document.createElement("canvas"); c.width = 256; c.height = 256; const g = c.getContext("2d")!; for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? terpal[1] : terpal[0]; g.fillRect(i * 32, 0, 32, 256); } const R = rng(seed + 3); for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(0,0,0,${0.02 + R() * 0.05})`; g.fillRect(R() * 256, R() * 256, 2 + R() * 30, 1); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }, [terpal[0], terpal[1], seed]);
-  const wood = std("#7a5230", { rough: 0.9 }), R = useMemo(() => rng(seed * 11 + 4), [seed]);
+  const wood = std("#7a5230", { rough: 0.9 }), R = rng(seed * 11 + 4);
   return (<group position={p} rotation={[0, rotY, 0]}>
     {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz], i) => <Bx key={i} p={[sx * (w / 2 - 0.3), 3 + (sz < 0 ? 0.6 : 0), sz * (d / 2 - 0.3)]} s={[0.28, 6 + (sz < 0 ? 1.2 : 0), 0.28]} m={wood} />)}
     <mesh position={[0, 6.4, 0]} rotation={[0.16, 0, 0]} castShadow={wd.shadows}><boxGeometry args={[w + 1.6, 0.12, d + 1.4]} /><meshStandardMaterial map={tt} roughness={0.8} /></mesh>

@@ -46,7 +46,7 @@ const decalProps = { transparent: true, depthWrite: false, polygonOffset: true, 
 /** Aspal (panjang len sepanjang X lokal, lebar w sepanjang Z). */
 export const Aspal: React.FC<{ p?: V3; len: number; w: number; rotY?: number; seed?: number; wear?: boolean; marks?: "tengah" | "ganda" | "tanpa"; edge?: boolean; patches?: number }> = ({ p = [0, 0, 0], len, w, rotY = 0, seed = 2, wear = true, marks = "tengah", edge = true, patches = 3 }) => {
   const wd = useWorld(), mat = useMemo(() => surfMat("asphalt", "#4a4c52", "#6c6e74", [len / 8, w / 8], { seed, rough: 0.88, bump: 1.6, macro: { scale: 0.045, amp: 0.24 } }), [len, w, seed]);
-  const R = useMemo(() => rng(seed * 31 + 7), [seed]);
+  const R = rng(seed * 31 + 7);
   const pat = useMemo(() => Array.from({ length: patches }, () => ({ x: (R() - 0.5) * len * 0.9, z: (R() - 0.5) * w * 0.7, sx: 1.6 + R() * 3.4, sz: 1.2 + R() * 2.2, r: R() * 0.3 })), [patches, len, w]); // eslint-disable-line react-hooks/exhaustive-deps
   const cm = useMemo(() => { const t = roadMarkTex("center").clone(); t.repeat.set(1, len / 8); t.needsUpdate = true; return t; }, [len]);
   const em = useMemo(() => { const t = roadMarkTex("edge").clone(); t.repeat.set(1, len / 8); t.needsUpdate = true; return t; }, [len]);
@@ -108,7 +108,7 @@ export const DaunJatuh: React.FC<{ p?: V3; area: [number, number]; n?: number; s
 
 /** Jalan lengkap: aspal + marka + jejak ban + trotoar di sisi `sides` + selokan + genangan. p = tengah jalan (garis tengah) di y=0. Panjang sepanjang X lokal (rotY memutar). */
 export const Jalan: React.FC<{ p?: V3; len?: number; w?: number; sw?: number; rotY?: number; sides?: ("+z" | "-z")[]; marks?: "tengah" | "ganda" | "tanpa"; wear?: boolean; selokan?: boolean; puddles?: number; zebra?: number | null; walk?: "paving" | "concrete"; seed?: number }> = ({ p = [0, 0, 0], len = 80, w = 12, sw = 5, rotY = 0, sides = ["+z", "-z"], marks = "tengah", wear = true, selokan = true, puddles = 0, zebra = null, walk = "paving", seed = 2 }) => {
-  const R = useMemo(() => rng(seed * 13 + 1), [seed]);
+  const R = rng(seed * 13 + 1);
   const pud = useMemo(() => Array.from({ length: puddles }, () => ({ x: (R() - 0.5) * len * 0.7, z: (R() - 0.5) * w * 0.6, r: 0.8 + R() * 1.4, sx: 1.4 + R() * 1.2, rot: R() * 3 })), [puddles, len, w]); // eslint-disable-line react-hooks/exhaustive-deps
   return (<group position={p} rotation={[0, rotY, 0]}>
     <Aspal len={len} w={w} seed={seed} marks={marks} wear={wear} />
