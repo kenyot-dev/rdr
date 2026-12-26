@@ -91,11 +91,11 @@ const Tenda: React.FC<{ p: V3; warna: string }> = ({ p, warna }) => (<group posi
   <mesh position={[0, 0.8, 0]} rotation={[0, Math.PI / 4, 0]}><coneGeometry args={[1.5, 1.6, 4]} /><meshStandardMaterial color={warna} flatShading /></mesh>
   <mesh position={[0, 0.45, 1.0]} rotation={[-0.55, 0, 0]}><planeGeometry args={[0.55, 0.9]} /><meshBasicMaterial color="#3a2418" /></mesh>
   <Cyl p={[0, 1.75, 0]} rt={0.03} h={0.35} color="#5a3a22" /></group>);
-const Gentong: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => (<group position={p} scale={s}>
+export const Gentong: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => (<group position={p} scale={s}>
   <Ball p={[0, 0.3, 0]} r={0.3} color="#b8643c" s={[1, 1.15, 1]} ink={0.02} /><Cyl p={[0, 0.68, 0]} rt={0.15} rb={0.11} h={0.16} color="#a2522f" /></group>);
 const Semak: React.FC<{ p: V3; t: number; s?: number }> = ({ p, t, s = 1 }) => (<group position={p} scale={s}>
   {Array.from({ length: 9 }, (_, i) => { const a = (i - 4) * 0.23 + Math.sin(t * 1.8 + i + p[0]) * 0.05; return <mesh key={i} position={[-Math.sin(a) * 0.22, Math.cos(a) * 0.22, (i % 3) * 0.05]} rotation={[0, 0, a]}><coneGeometry args={[0.035, 0.48, 5]} /><meshStandardMaterial color={i % 2 ? "#7d9a48" : "#99a95a"} /></mesh>; })}</group>);
-const Rumah: React.FC<{ p: V3; w: number; h: number }> = ({ p, w, h }) => (<group position={p}>
+export const Rumah: React.FC<{ p: V3; w: number; h: number }> = ({ p, w, h }) => (<group position={p}>
   <Box p={[0, h / 2, 0]} s={[w, h, 1.6]} color="#d8b58a" line={3} /><Box p={[0, h + 0.08, 0]} s={[w + 0.2, 0.16, 1.8]} color="#b98d62" line={2} />
   <Box p={[0, 0.55, 0.82]} s={[0.55, 1.1, 0.06]} color="#6b4228" line={2} />{[-0.32, 0.32].map((k) => <Box key={k} p={[k * w, h * 0.68, 0.82]} s={[0.32, 0.36, 0.05]} color="#40586a" line={2} />)}</group>);
 /** Ornamen latar per lokasi: "kosong" (padang sepi), "sumur" (sumur terpencil), "ramai" (dekat permukiman). */

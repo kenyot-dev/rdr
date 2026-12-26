@@ -1,5 +1,5 @@
 // Versi paket karakter: naikkan tiap ada perubahan (lihat stick3d-karakter/CHANGELOG.md)
-export const KARAKTER_VERSI = "1.5.0";
+export const KARAKTER_VERSI = "1.7.0";
 
 // Character library — seri "MENIPU TIMBANGAN" (5 tokoh TERKUNCI sesuai 02-videos/menipu-timbangan/SERI.md, aturan kontinuitas 2-7).
 // Pakai: import { CHAR } from "../style/characters"; <Person look={CHAR.rahmat} ... />
@@ -76,4 +76,12 @@ export const PEJALAN = {
   tua: { skin: "#c98550", body: "#8a6a48", trim: "#6b5036", outfit: "gamis", bottom: "skirt", pants: "#6b5036", shoe: "#4a2a18", hijab: "#e8ddc4", hijabStyle: "sport", beard: "full", beardColor: "#d8d4cc", mustache: "thick", mustacheColor: "#d8d4cc" },
   muda: { skin: "#d9966a", body: "#5d7a72", trim: "#455c56", outfit: "gamis", bottom: "skirt", pants: "#455c56", shoe: "#4a2a18", hijab: "#b9774a", hijabStyle: "sport", beard: "full", beardColor: "#2a1c14", mustache: "thick", mustacheColor: "#2a1c14" },
   ibu: { skin: "#e6a56c", body: "#a0553f", trim: "#7d3f2e", outfit: "gamis", bottom: "skirt", pants: "#7d3f2e", shoe: "#4a2a18", hijab: "#3f5a73", hijabStyle: "bergo" },
+} satisfies Record<string, Look>;
+
+// v1.6.0 kisah pedagang pemaaf utang (busana lama).
+export const UTANG = {
+  pedagang: { skin: "#c98550", body: "#efe3c8", trim: "#d9a62e", cloak: "#1f5a50", outfit: "jubah", pants: "#3a3228", shoe: "#4a2a18", headwear: "sorban", hat: "#f6efdc", hair: "short", hairColor: "#2a1c14", beard: "dagu", beardColor: "#3a281c" },
+  penghutang: { skin: "#b97a48", body: "#b9a27c", trim: "#6b5238", cloak: "#6f5a42", outfit: "jubah", pants: "#3a3228", shoe: "#4a2a18", headwear: "sorban", hat: "#8a7458", hair: "short", hairColor: "#1e140e", beard: "dagu", beardColor: "#1e140e" },
+  anakBuah1: { skin: "#cd8c5c", body: "#e3d3b2", trim: "#8a4d2a", cloak: "#a9522c", outfit: "jubah", pants: "#3a3228", shoe: "#4a2a18", headwear: "sorban", hat: "#35516b", hair: "short", hairColor: "#2a1c14" },
+  anakBuah2: { skin: "#d9966a", body: "#dfd6c2", trim: "#394f75", cloak: "#3f5c92", outfit: "jubah", pants: "#3a3228", shoe: "#4a2a18", headwear: "sorban", hat: "#9a4a36", hair: "short", hairColor: "#2a1c14" },
 } satisfies Record<string, Look>;

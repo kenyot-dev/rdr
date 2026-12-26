@@ -5,7 +5,7 @@
 // v6 OUTFIT RULE (tetap): setiap karakter harus berpakaian — atasan, celana (atau gamis), sepatu terlihat. Default celana #232946.
 export type Look = {
   skin: string; body: string;
-  outfit?: "suit" | "leather" | "blazer" | "hoodie" | "shirt" | "tunic" | "jacket" | "safari" | "gamis";
+  outfit?: "suit" | "leather" | "blazer" | "hoodie" | "shirt" | "tunic" | "jacket" | "safari" | "gamis" | "jubah"; cloak?: string; // jubah = baju pria panjang lurus + jubah luar terbuka (cloak) + sabuk kain
   tie?: string; shirt?: string; pants?: string;
   bottom?: "jeans" | "kulot" | "cargo" | "slacks" | "skirt" | "sarung"; // default: gamis -> skirt, berhijab -> kulot, suit/blazer -> slacks, lainnya jeans
   sleeve?: string; trim?: string; // warna lengan baju & list/ban pinggir bawah baju
@@ -13,8 +13,8 @@ export type Look = {
   hair?: "none" | "short" | "bob" | "swept" | "grey" | "pony"; hairColor?: string; badge?: string;
   // v11 aksesori wajah: kacamata (true|"round" = bulat modern; "old" = kacamata orang tua bingkai tipis oval besar; "half" = kacamata baca setengah bulan di ujung hidung),
   // kumis ("thin"|"thick"|"handlebar"|true=thick), jenggot ("goatee"|"full"). Warna default = warna rambut (abu bila hair "grey").
-  glasses?: boolean | "round" | "old" | "half"; glassesColor?: string; mustache?: boolean | "thin" | "thick" | "handlebar"; mustacheColor?: string; beard?: "goatee" | "full"; beardColor?: string;
-  hat?: string; headwear?: "beanie" | "peci" | "cap"; // hat = warna; bentuk default beanie
+  glasses?: boolean | "round" | "old" | "half"; glassesColor?: string; mustache?: boolean | "thin" | "thick" | "handlebar"; mustacheColor?: string; beard?: "goatee" | "full" | "dagu"; beardColor?: string;
+  hat?: string; headwear?: "beanie" | "peci" | "cap" | "sorban"; // hat = warna; bentuk default beanie
   shoe?: string;
   hijabStyle?: "pashmina" | "segi" | "bergo" | "sport"; // default pashmina (berlapis + lipatan menyilang); segi = segi empat rapi; bergo = instan panjang; sport = pendek
   age?: "kid" | "elder"; bag?: string; headset?: string; cane?: boolean; // aksesori / usia (warna untuk bag & headset)
@@ -109,13 +109,13 @@ function drawPuppetCore(c: CanvasRenderingContext2D, W: number, H: number, look:
   const breath = Math.sin(p.t * 0.12) * 0.012, hunch = p.hunch ?? (elder ? 0.35 : 0);
   const hr = W * 0.275 * (kid ? 1.12 : 1);
   const outfit = look.outfit ?? "shirt", hij = !!look.hijab;
-  const bottom = look.bottom ?? (outfit === "gamis" ? "skirt" : hij ? "kulot" : outfit === "suit" || outfit === "blazer" ? "slacks" : "jeans");
+  const bottom = look.bottom ?? (outfit === "gamis" ? "skirt" : hij ? "kulot" : outfit === "suit" || outfit === "blazer" || outfit === "jubah" ? "slacks" : "jeans");
   const pants = look.pants ?? "#232946", shoe = look.shoe ?? INK;
   const bodyH = H * 0.27 * (1 + breath), bodyW = W * 0.47 * (look.build === "slim" ? 0.88 : look.build === "stocky" ? 1.1 : 1) * kx;
   const sh = bodyW * 0.43, hw = bodyW * 0.5; // half-width shoulder / hem
   const bob = moving ? Math.abs(Math.sin(w!)) * 9 * S * amp : 0;
   const bodyTop = H * 0.495 - bob + hunch * 8 * S, hem = bodyTop + bodyH;
-  const sleeveC = look.sleeve ?? (outfit === "shirt" || outfit === "tunic" ? lite(look.body, 0.16) : look.body);
+  const sleeveC = look.sleeve ?? look.cloak ?? (outfit === "shirt" || outfit === "tunic" ? lite(look.body, 0.16) : look.body);
   const trimC = look.trim ?? dark(look.body, 0.2);
   const hxBase = cx + hunch * 14 * S * (1 - sa) + dir * hunch * 22 * S * sa, hyBase = bodyTop - hr * (hij ? 0.30 : 0.62);
   const vg = (y0: number, y1: number, a: string, b: string) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
@@ -224,13 +224,18 @@ function drawPuppetCore(c: CanvasRenderingContext2D, W: number, H: number, look:
       c.quadraticCurveTo(cx + hw * 1.12, bodyTop + bodyH * 0.85, cx + sh, bodyTop + 22 * S);
       c.quadraticCurveTo(cx, bodyTop - 14 * S, cx - sh, bodyTop + 22 * S); return;
     }
+    if (outfit === "jubah") { // potongan pria: bahu lebar, sisi lurus, sebatas betis
+      const yb = hem + (feetY - hem) * 0.62;
+      c.moveTo(cx - sh * 1.12, bodyTop + 16 * S); c.lineTo(cx - hw * 0.98, yb); c.lineTo(cx + hw * 0.98, yb); c.lineTo(cx + sh * 1.12, bodyTop + 16 * S);
+      c.quadraticCurveTo(cx, bodyTop - 14 * S, cx - sh * 1.12, bodyTop + 16 * S); return;
+    }
     c.moveTo(cx - sh, bodyTop + 22 * S);
     c.quadraticCurveTo(cx - hw - 6 * S, bodyTop + bodyH * 0.55, cx - hw, hem);
     c.quadraticCurveTo(cx, hem + 12 * S, cx + hw, hem);
     c.quadraticCurveTo(cx + hw + 6 * S, bodyTop + bodyH * 0.55, cx + sh, bodyTop + 22 * S);
     c.quadraticCurveTo(cx, bodyTop - 14 * S, cx - sh, bodyTop + 22 * S);
   };
-  const bot = outfit === "gamis" ? skirtBot + 6 * S : hem + 6 * S;
+  const bot = outfit === "gamis" ? skirtBot + 6 * S : outfit === "jubah" ? hem + (feetY - hem) * 0.62 : hem + 6 * S;
   c.fillStyle = vg(bodyTop, bot, lite(look.body, 0.1), dark(look.body, 0.2)); torso(); c.fill();
   c.save(); torso(); c.clip();
   c.lineWidth = 6 * S; c.strokeStyle = INK;
@@ -239,7 +244,14 @@ function drawPuppetCore(c: CanvasRenderingContext2D, W: number, H: number, look:
   // decal = detail dada (kerah, dasi, kancing, saku): digeser ke sisi hadap & dipipihkan saat badan berputar; tampak depan = identik dengan versi lama
   const decal = (fn: () => void) => { c.save(); c.translate(cx + vs * hw * 0.85 * (1 - Math.max(0, vc)), 0); c.scale(Math.max(0.28, vc), 1); c.translate(-cx, 0); fn(); c.restore(); };
   const bandFull = (y: number, h2: number) => { c.fillStyle = trimC; c.fillRect(0, y, W, h2); };
-  if (outfit === "gamis") {
+  if (outfit === "jubah") {
+    const yb = hem + (feetY - hem) * 0.62, ys = bodyTop + bodyH * 0.7, cl = look.cloak ?? dark(look.body, 0.3), off = vs * hw * 0.5;
+    for (const k of [-1, 1]) { c.fillStyle = cl; c.beginPath(); c.moveTo(cx + off + k * hw * 0.3 * kx, bodyTop); c.lineTo(cx + off + k * hw * 0.5 * kx, yb + 8 * S); c.lineTo(cx + k * hw * 1.5, yb + 8 * S); c.lineTo(cx + k * hw * 1.5, bodyTop - 10 * S); c.closePath(); c.fill(); c.lineWidth = 5 * S; c.strokeStyle = INK; c.stroke();
+      c.strokeStyle = trimC; c.lineWidth = 8 * S; c.beginPath(); c.moveTo(cx + off + k * hw * 0.37 * kx, bodyTop + 6 * S); c.lineTo(cx + off + k * hw * 0.56 * kx, yb); c.stroke(); }
+    c.fillStyle = trimC; c.fillRect(cx + off - hw * 0.46 * kx, ys, hw * 0.92 * kx, 20 * S); c.lineWidth = 4 * S; c.strokeStyle = INK; c.strokeRect(cx + off - hw * 0.46 * kx, ys, hw * 0.92 * kx, 20 * S);
+    if (frontDet) { c.fillRect(cx + off - 8 * S, ys + 18 * S, 22 * S, 46 * S); c.strokeRect(cx + off - 8 * S, ys + 18 * S, 22 * S, 46 * S);
+      c.strokeStyle = faint; c.beginPath(); c.moveTo(cx + off, bodyTop + 14 * S); c.lineTo(cx + off, ys - 6 * S); c.stroke(); }
+  } else if (outfit === "gamis") {
     c.fillStyle = trimC; c.fillRect(0, skirtBot - 17 * S, W, 40 * S);
     c.lineWidth = 4 * S; c.strokeStyle = faint;
     for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(cx + i * 22 * S * kx, hem - 20 * S); c.quadraticCurveTo(cx + i * 34 * S * kx + sway * 0.4, (hem + skirtBot) / 2, cx + i * 56 * S * kx + sway, skirtBot - 14 * S); c.stroke(); }
@@ -501,7 +513,16 @@ function drawPuppetCore(c: CanvasRenderingContext2D, W: number, H: number, look:
   /* ---------- rambut / topi ---------- */
   if (!hij) {
     const hairKind = hair === "swept" ? "swept" : "short", hasHair = hair === "short" || hair === "swept" || hair === "grey" || hair === "pony";
-    if (look.hat && look.headwear !== "peci") {
+    if (look.headwear === "sorban") {
+      const col = look.hat ?? "#f1e7cf";
+      withMir(() => {
+        c.fillStyle = dark(col, 0.1); ol(7); c.beginPath(); c.moveTo(hx + 0.86 * R, hy - 0.6 * R); c.quadraticCurveTo(hx + 1.38 * R, hy - 0.1 * R, hx + 1.2 * R, hy + 0.95 * R); c.lineTo(hx + 0.9 * R, hy + 0.9 * R); c.quadraticCurveTo(hx + 1.08 * R, hy, hx + 0.76 * R, hy - 0.4 * R); c.closePath(); c.fill(); c.stroke();
+        const path = () => { c.beginPath(); c.moveTo(hx - 1.04 * R, hy - 0.42 * R); c.bezierCurveTo(hx - 1.3 * R, hy - 1.05 * R, hx - 0.75 * R, hy - 1.5 * R, hx, hy - 1.48 * R); c.bezierCurveTo(hx + 0.75 * R, hy - 1.5 * R, hx + 1.3 * R, hy - 1.05 * R, hx + 1.04 * R, hy - 0.42 * R); c.quadraticCurveTo(hx, hy - 0.82 * R, hx - 1.04 * R, hy - 0.42 * R); c.closePath(); };
+        path(); c.fillStyle = col; c.fill(); ol(9); path(); c.stroke();
+        c.strokeStyle = "rgba(0,0,30,.2)"; c.lineWidth = 5 * S;
+        for (const k of [0, 0.27, 0.52]) { c.beginPath(); c.moveTo(hx - (1.02 - k * 0.5) * R, hy - (0.66 + k) * R); c.quadraticCurveTo(hx, hy - (1.02 + k) * R, hx + (1.02 - k * 0.5) * R, hy - (0.55 + k * 0.8) * R); c.stroke(); }
+      });
+    } else if (look.hat && look.headwear !== "peci") {
       if (hasHair) drawHair("cap", hairCol, faceR + 2 * S, 0.0);
       drawHair("hat", look.hat, faceR + 2 * S, 0);
       if (look.headwear === "cap" && hvc > -0.3) { // v1.3 topi baseball: lidah di depan dahi
@@ -590,7 +611,9 @@ function drawPuppetCore(c: CanvasRenderingContext2D, W: number, H: number, look:
   if (look.beard) {
     const bc = look.beardColor ?? (hair === "grey" ? "#dcdce2" : hc), kk = Math.min(1, th / HP), lightB = isLightHair(bc);
     const I = (a: Pt, b: Pt): Pt => [a[0] + (b[0] - a[0]) * kk, a[1] + (b[1] - a[1]) * kk];
-    if (look.beard === "full") {
+    if (look.beard === "dagu") { // jenggot pendek di garis dagu, tidak menutupi mulut
+      if (hvc > -0.3) { c.save(); c.fillStyle = bc; c.strokeStyle = INK; c.lineWidth = 5 * S; c.lineJoin = "round"; c.beginPath(); c.arc(hx, hy, R * 1.03, 0.14 * Math.PI, 0.86 * Math.PI); c.quadraticCurveTo(hx, hy + R * 1.0, hx + Math.cos(0.14 * Math.PI) * R * 1.03, hy + Math.sin(0.14 * Math.PI) * R * 1.03); c.closePath(); c.fill(); c.stroke(); c.restore(); }
+    } else if (look.beard === "full") {
       const f0 = 0.13 * Math.PI + (0.05 - 0.13) * Math.PI * kk, f1 = 0.87 * Math.PI + (0.70 - 0.87) * Math.PI * kk;
       const Le = I([-0.78, 0.35], [-0.2, 0.28]), cL = I([-0.5, 0.15], [0.0, 0.12]), mid = I([0, 0.24], [0.5, 0.30]), cR = I([0.5, 0.15], [0.82, 0.2]), Re = I([0.78, 0.35], [0.93, 0.33]);
       const bp = () => { c.beginPath(); const N = 30; for (let i = 0; i <= N; i++) { const f = f0 + (f1 - f0) * i / N, rr = R * (0.985 + (i % 2 ? 0.03 : 0.004) + 0.015 * Math.sin(i * 1.9)), x = hx + Math.cos(f) * rr, y = hy + Math.sin(f) * rr; if (i) c.lineTo(x, y); else c.moveTo(x, y); }
