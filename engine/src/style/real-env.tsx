@@ -13,7 +13,7 @@ import { Tanah, Jalan, Genangan, SW_H } from "./real-ground";
 import { Pohon, Palem, Pisang, Bambu, Semak, PagarTanaman, Rumput, TanamanPot } from "./real-flora";
 import { Rumah, Ruko, Warung, Tenda, Pagar, TiangListrik, Kabel, LampuJalan, Mobil, Motor, std } from "./real-build";
 import { Mood, rng, useWorld } from "./world";
-import { moodStore, sceneFlags, SkyEnv, Burung } from "./real-sky";
+import { moodStore, sceneFlags, SkyEnv } from "./real-sky";
 
 type V3 = [number, number, number];
 /** dasar dunia untuk setiap adegan (otomatis dari Scene). ground: jenis tanah luas. */
@@ -25,7 +25,7 @@ export const DuniaReal: React.FC<{ mood?: Mood; weather?: Weather; ground?: "con
   </>);
   return (<>
     {sky ? <Langit mood={mood} weather={weather} horizon={horizon} t={t} /> : null}
-    {sky && weather !== "storm" ? <Burung t={t} /> : null}
+    
     <Tanah kind={ground} s={[900, 900]} />
   </>);
 };

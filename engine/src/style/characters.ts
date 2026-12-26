@@ -1,5 +1,5 @@
 // Versi paket karakter: naikkan tiap ada perubahan (lihat stick3d-karakter/CHANGELOG.md)
-export const KARAKTER_VERSI = "1.3.0";
+export const KARAKTER_VERSI = "1.5.0";
 
 // Character library — seri "MENIPU TIMBANGAN" (5 tokoh TERKUNCI sesuai 02-videos/menipu-timbangan/SERI.md, aturan kontinuitas 2-7).
 // Pakai: import { CHAR } from "../style/characters"; <Person look={CHAR.rahmat} ... />
@@ -64,3 +64,16 @@ export const WARGA_H = { hadi: 3.15, darman: 3.4, lilis: 3.1, nur: 3.0, riko: 3.
 // Serial "MENGAMBIL JATAH WARGA MISKIN": pakai WARGA (v1.3.0). Nama tokoh = ID.
 export const JATAH = { nur: WARGA.nur, darman: WARGA.darman, lilis: WARGA.lilis, riko: WARGA.riko, hadi: WARGA.hadi } satisfies Record<string, Look>;
 export const JATAH_H = { nur: WARGA_H.nur, darman: WARGA_H.darman, lilis: WARGA_H.lilis, riko: WARGA_H.riko, hadi: WARGA_H.hadi } as const;
+
+// Kisah "Seteguk Air di Dalam Sepatu" (v1.4.0). Ciput = kerudung luar sudah dilepas (aurat tetap tertutup), sepatu dilepas (kaus kaki).
+export const SUMUR = {
+  perempuan: { skin: "#dca06c", body: "#6b4a86", trim: "#4b3266", outfit: "gamis", bottom: "skirt", pants: "#3a2a55", shoe: "#7a3f1f", hijab: "#4b3266", hijabInner: "#3a2a55", pin: "#e0b84a" },
+  perempuanCiput: { skin: "#dca06c", body: "#6b4a86", trim: "#4b3266", outfit: "gamis", bottom: "skirt", pants: "#3a2a55", shoe: "#d8c3a2", hijab: "#4b3266", hijabInner: "#3a2a55", hijabStyle: "sport" },
+} satisfies Record<string, Look>;
+
+// Pejalan Bani Israil (v1.5.0): jubah polos + kain kepala, tanpa atribut modern.
+export const PEJALAN = {
+  tua: { skin: "#c98550", body: "#8a6a48", trim: "#6b5036", outfit: "gamis", bottom: "skirt", pants: "#6b5036", shoe: "#4a2a18", hijab: "#e8ddc4", hijabStyle: "sport", beard: "full", beardColor: "#d8d4cc", mustache: "thick", mustacheColor: "#d8d4cc" },
+  muda: { skin: "#d9966a", body: "#5d7a72", trim: "#455c56", outfit: "gamis", bottom: "skirt", pants: "#455c56", shoe: "#4a2a18", hijab: "#b9774a", hijabStyle: "sport", beard: "full", beardColor: "#2a1c14", mustache: "thick", mustacheColor: "#2a1c14" },
+  ibu: { skin: "#e6a56c", body: "#a0553f", trim: "#7d3f2e", outfit: "gamis", bottom: "skirt", pants: "#7d3f2e", shoe: "#4a2a18", hijab: "#3f5a73", hijabStyle: "bergo" },
+} satisfies Record<string, Look>;
